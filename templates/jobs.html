@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Available Jobs - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Available Jobs</h1>
+        <p>Find your next opportunity from our open listings.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_dashboard' if role == 'admin' else ('recruiter_dashboard' if role == 'recruiter' else 'dashboard')) }}">Back to Dashboard</a>
+</div>
+
+<form class="search-bar" action="{{ url_for('jobs') }}" method="GET">
+    <input type="text" name="keyword" value="{{ keyword if keyword is defined else '' }}" placeholder="Job title, company, or keyword" aria-label="Search keyword">
+    <input type="text" name="location" value="{{ location if location is defined else '' }}" placeholder="Location" aria-label="Location">
+    <button class="btn btn-primary" type="submit">Search Jobs</button>
+    {% if keyword or location %}
+        <a class="btn btn-secondary" href="{{ url_for('jobs') }}">Clear</a>
+    {% endif %}
+</form>
+
+{% if jobs %}
+    <section class="cards-grid" aria-label="Job listings">
+        {% for job in jobs %}
+            <article class="job-card">
+                <div class="job-card-header">
+                    <div>
+                        <h2>{{ job.job_title }}</h2>
+                        <p class="job-company">{{ job.company }}</p>
+                    </div>
+                    {% if role == 'job seeker' and job.id in applied_job_ids %}
+                        <span class="status-badge status-selected">Applied</span>
+                    {% endif %}
+                </div>
+
+                <div class="meta-row">
+                    <span class="meta-pill">{{ job.location }}</span>
+                    <span class="meta-pill">{{ job.salary }}</span>
+                </div>
+
+                <p class="job-description job-description-clamped">{{ job.description }}</p>
+
+                <div class="card-actions">
+                    <a class="btn btn-outline btn-sm" href="{{ url_for('job_details', job_id=job.id) }}">View Details</a>
+
+                    {% if role == 'job seeker' and job.id not in applied_job_ids %}
+                        <form class="inline-form" action="{{ url_for('apply_job', job_id=job.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-primary btn-sm" type="submit">Apply Now</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <div class="empty-state">
+        <h2>No Jobs Found</h2>
+        <p>Try broadening your keyword or location filter to see more listings.</p>
+        {% if keyword or location %}
+            <a class="btn btn-primary" href="{{ url_for('jobs') }}">View All Jobs</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

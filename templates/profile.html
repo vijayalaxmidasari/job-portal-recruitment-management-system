@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - JobPortal{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1>My Profile</h1>
+    <p class="card-subtitle">Keep your contact details, skills, and PDF resume up to date.</p>
+
+    <form action="{{ url_for('profile') }}" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="text" id="phone" name="phone" value="{{ profile.phone if profile else '' }}" maxlength="15" placeholder="Enter phone number" required>
+        </div>
+
+        <div class="form-group">
+            <label for="education">Education</label>
+            <input type="text" id="education" name="education" value="{{ profile.education if profile else '' }}" maxlength="100" placeholder="e.g., B.Tech in Computer Science" required>
+        </div>
+
+        <div class="form-group">
+            <label for="skills">Skills</label>
+            <textarea id="skills" name="skills" placeholder="List your skills (e.g., Python, Flask, SQL)" required>{{ profile.skills if profile else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="resume">Upload Resume (PDF)</label>
+            <input type="file" id="resume" name="resume" accept=".pdf">
+            <span class="form-hint">PDF files only, maximum size 5 MB. Stored securely and visible only to you and recruiters you apply to.</span>
+        </div>
+
+        {% if profile and profile.resume %}
+            <div class="current-resume-box">
+                <span><strong>Current Resume:</strong> Uploaded PDF</span>
+                <a class="btn btn-outline btn-sm" href="{{ url_for('view_resume', user_id=session['user_id']) }}" target="_blank" rel="noopener">View Resume</a>
+            </div>
+        {% endif %}
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Save Profile</button>
+            <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

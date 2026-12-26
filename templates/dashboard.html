@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Job Seeker Dashboard - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Welcome, {{ name }}!</h1>
+        <p>Job Seeker Dashboard — find your next role and track your progress.</p>
+    </div>
+</div>
+
+<section class="dashboard-grid" aria-label="Job seeker actions">
+    <article class="dashboard-card">
+        <div>
+            <h2>Find Jobs</h2>
+            <p>Browse available opportunities and search by title, company, description, or location.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('jobs') }}">Browse Jobs</a>
+    </article>
+
+    <article class="dashboard-card">
+        <div>
+            <h2>My Profile</h2>
+            <p>Keep your phone number, education, skills, and PDF resume up to date.</p>
+        </div>
+        <a class="btn btn-outline" href="{{ url_for('profile') }}">Manage Profile</a>
+    </article>
+
+    <article class="dashboard-card">
+        <div>
+            <h2>My Applications</h2>
+            <p>Review every job you have applied for and check the latest application status.</p>
+        </div>
+        <a class="btn btn-outline" href="{{ url_for('my_applications') }}">View Applications</a>
+    </article>
+</section>
+{% endblock %}

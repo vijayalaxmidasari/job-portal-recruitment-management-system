@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}JobPortal - Find Your Dream Career{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <h1>Find Your Dream Job Today</h1>
+    <p>Explore career opportunities from growing companies, apply in seconds, and track every application in one place.</p>
+    <div class="hero-actions">
+        {% if session.get('user_id') %}
+            {% if session.get('role') == 'admin' %}
+                <a class="btn btn-primary" href="{{ url_for('admin_dashboard') }}">Go to Admin Dashboard</a>
+                <a class="btn btn-outline" href="{{ url_for('admin_users') }}">Manage Users</a>
+            {% elif session.get('role') == 'recruiter' %}
+                <a class="btn btn-primary" href="{{ url_for('recruiter_dashboard') }}">Go to Recruiter Dashboard</a>
+                <a class="btn btn-outline" href="{{ url_for('post_job') }}">Post a Job</a>
+            {% else %}
+                <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Go to Dashboard</a>
+                <a class="btn btn-outline" href="{{ url_for('jobs') }}">Browse Jobs</a>
+            {% endif %}
+        {% else %}
+            <a class="btn btn-primary" href="{{ url_for('register') }}">Create Account</a>
+            <a class="btn btn-outline" href="{{ url_for('login') }}">Login</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="info-grid" aria-label="Portal highlights">
+    <article class="info-card">
+        <h2>For Job Seekers</h2>
+        <p>Search open roles by title, company, description, or location. Upload your PDF resume securely and monitor your application status.</p>
+    </article>
+
+    <article class="info-card">
+        <h2>For Recruiters</h2>
+        <p>Post and manage your job listings effortlessly, review candidate resumes privately, and update application statuses in real time.</p>
+    </article>
+
+    <article class="info-card">
+        <h2>About &amp; Contact</h2>
+        <p>Our Job Portal connects job seekers and recruiters with a streamlined hiring flow. Need help? Reach us at support@jobportal.com.</p>
+    </article>
+</section>
+{% endblock %}

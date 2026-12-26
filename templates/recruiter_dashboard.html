@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Dashboard - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Welcome, {{ name }}!</h1>
+        <p>Recruiter Dashboard — manage your job postings and evaluate candidates.</p>
+    </div>
+</div>
+
+<section class="dashboard-grid" aria-label="Recruiter actions">
+    <article class="dashboard-card">
+        <div>
+            <h2>Post New Job</h2>
+            <p>Publish a new opening with role details, location, salary, and job description.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('post_job') }}">Post New Job</a>
+    </article>
+
+    <article class="dashboard-card">
+        <div>
+            <h2>Manage Jobs</h2>
+            <p>View, edit, or remove the job postings you have created.</p>
+        </div>
+        <a class="btn btn-outline" href="{{ url_for('manage_jobs') }}">Manage Jobs</a>
+    </article>
+
+    <article class="dashboard-card">
+        <div>
+            <h2>View Applicants</h2>
+            <p>Review candidate profiles and resumes, and update application statuses.</p>
+        </div>
+        <a class="btn btn-outline" href="{{ url_for('view_applicants') }}">View Applicants</a>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Welcome, {{ name }}!</h1>
+        <p>Admin Dashboard — platform overview and management controls.</p>
+    </div>
+    <div class="form-actions" style="margin-top: 0;">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('admin_users') }}">Manage Users</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin_jobs') }}">Manage Jobs</a>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin_applications') }}">Applications</a>
+    </div>
+</div>
+
+<section class="stats-grid" aria-label="Platform statistics">
+    <article class="stat-card">
+        <span class="stat-label">Total Users</span>
+        <strong class="stat-value">{{ stats.total_users }}</strong>
+        <span class="stat-sub">{{ stats.active_users }} active &middot; {{ stats.inactive_users }} inactive</span>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Job Seekers</span>
+        <strong class="stat-value">{{ stats.job_seekers }}</strong>
+        <span class="stat-sub">Registered candidates</span>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Recruiters</span>
+        <strong class="stat-value">{{ stats.recruiters }}</strong>
+        <span class="stat-sub">{{ stats.admins }} admin{{ '' if stats.admins == 1 else 's' }}</span>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Total Jobs</span>
+        <strong class="stat-value">{{ stats.total_jobs }}</strong>
+        <span class="stat-sub">Active listings</span>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Total Applications</span>
+        <strong class="stat-value">{{ stats.total_applications }}</strong>
+        <span class="stat-sub">
+            {{ stats.pending }} pending &middot; {{ stats.shortlisted }} shortlisted
+            {% if stats.legacy_applications %}
+                &middot; {{ stats.legacy_applications }} legacy
+            {% endif %}
+        </span>
+    </article>
+</section>
+
+<section class="dashboard-grid" style="margin-top: 28px;" aria-label="Admin status summary">
+    <article class="dashboard-card">
+        <div>
+            <h2>Application Pipeline</h2>
+            <div class="meta-row" style="margin-top: 12px;">
+                <span class="status-badge status-pending">Pending: {{ stats.pending }}</span>
+                <span class="status-badge status-shortlisted">Shortlisted: {{ stats.shortlisted }}</span>
+                <span class="status-badge status-selected">Selected: {{ stats.selected }}</span>
+                <span class="status-badge status-rejected">Rejected: {{ stats.rejected }}</span>
+            </div>
+        </div>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin_applications') }}">Monitor All Applications</a>
+    </article>
+
+    <article class="dashboard-card">
+        <div>
+            <h2>Recent Users</h2>
+            {% if recent_users %}
+                <ul class="compact-list">
+                    {% for u in recent_users %}
+                        <li>
+                            <span><strong>{{ u.name }}</strong> ({{ u.role_normalized|title }})</span>
+                            <span class="status-badge {{ 'status-selected' if u.is_active else 'status-rejected' }}">
+                                {{ 'Active' if u.is_active else 'Inactive' }}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No users found.</p>
+            {% endif %}
+        </div>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin_users') }}">View All Users</a>
+    </article>
+
+    <article class="dashboard-card">
+        <div>
+            <h2>Recent Jobs</h2>
+            {% if recent_jobs %}
+                <ul class="compact-list">
+                    {% for j in recent_jobs %}
+                        <li>
+                            <span><strong>{{ j.job_title }}</strong> &middot; {{ j.company }}</span>
+                            <span class="meta-pill">{{ j.location }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No jobs posted yet.</p>
+            {% endif %}
+        </div>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('admin_jobs') }}">View All Jobs</a>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Job - JobPortal{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1>Edit Job Details</h1>
+    <p class="card-subtitle">Update the information for this job posting.</p>
+
+    <form action="{{ url_for('edit_job', job_id=job.id) }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="job_title">Job Title</label>
+            <input type="text" id="job_title" name="job_title" value="{{ job.job_title }}" maxlength="100" required>
+        </div>
+
+        <div class="form-group">
+            <label for="company">Company</label>
+            <input type="text" id="company" name="company" value="{{ job.company }}" maxlength="100" required>
+        </div>
+
+        <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location" value="{{ job.location }}" maxlength="100" required>
+        </div>
+
+        <div class="form-group">
+            <label for="salary">Salary</label>
+            <input type="text" id="salary" name="salary" value="{{ job.salary }}" maxlength="50" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" required>{{ job.description }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Update Job</button>
+            <a class="btn btn-secondary" href="{{ url_for('manage_jobs') }}">Back to Manage Jobs</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

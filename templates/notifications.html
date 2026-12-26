@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Notifications</h1>
+        <p>Stay up to date with your latest activity and updates.</p>
+    </div>
+    <div class="form-actions" style="margin-top: 0;">
+        {% if counts.unread > 0 %}
+            <form class="inline-form" action="{{ url_for('mark_all_notifications_read') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="filter" value="{{ status_filter }}">
+                <button class="btn btn-primary btn-sm" type="submit">Mark All as Read</button>
+            </form>
+        {% endif %}
+        <a class="btn btn-secondary btn-sm" href="{{ url_for(dashboard_endpoint) }}">Back to Dashboard</a>
+    </div>
+</div>
+
+<nav class="filter-tabs" aria-label="Filter notifications">
+    <a class="filter-tab {{ 'active' if status_filter == 'all' else '' }}" href="{{ url_for('notifications', filter='all') }}">
+        All ({{ counts.all }})
+    </a>
+    <a class="filter-tab {{ 'active' if status_filter == 'unread' else '' }}" href="{{ url_for('notifications', filter='unread') }}">
+        Unread ({{ counts.unread }})
+    </a>
+    <a class="filter-tab {{ 'active' if status_filter == 'read' else '' }}" href="{{ url_for('notifications', filter='read') }}">
+        Read ({{ counts.read }})
+    </a>
+</nav>
+
+{% if notifications %}
+    <section class="cards-stack" aria-label="Notifications list">
+        {% for note in notifications %}
+            <article class="notification-card {{ 'notification-unread' if not note.is_read else '' }}">
+                <div class="job-card-header">
+                    <div>
+                        <div class="notification-title-row">
+                            {% if not note.is_read %}
+                                <span class="unread-dot" aria-hidden="true"></span>
+                            {% endif %}
+                            <h2>{{ note.title }}</h2>
+                        </div>
+                        <span class="meta-pill" style="margin-top: 6px;">{{ note.category|title }}</span>
+                    </div>
+                    <span class="status-badge {{ 'status-shortlisted' if not note.is_read else 'status-read' }}">
+                        {{ 'Unread' if not note.is_read else 'Read' }}
+                    </span>
+                </div>
+
+                <p class="job-description">{{ note.message }}</p>
+
+                <div class="meta-row">
+                    <span>{{ note.created_at }}</span>
+                </div>
+
+                <div class="card-actions">
+                    {% if note.safe_link %}
+                        <a class="btn btn-outline btn-sm" href="{{ note.safe_link }}">View Details</a>
+                    {% endif %}
+
+                    {% if not note.is_read %}
+                        <form class="inline-form" action="{{ url_for('mark_notification_read', notification_id=note.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="filter" value="{{ status_filter }}">
+                            <button class="btn btn-primary btn-sm" type="submit">Mark as Read</button>
+                        </form>
+                    {% else %}
+                        <form class="inline-form" action="{{ url_for('mark_notification_unread', notification_id=note.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="filter" value="{{ status_filter }}">
+                            <button class="btn btn-secondary btn-sm" type="submit">Mark as Unread</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <div class="empty-state">
+        <h2>
+            {% if status_filter == 'unread' %}
+                No Unread Notifications
+            {% elif status_filter == 'read' %}
+                No Read Notifications
+            {% else %}
+                No Notifications Yet
+            {% endif %}
+        </h2>
+        <p>Updates about your applications, jobs, and platform activity will appear here.</p>
+        {% if status_filter != 'all' %}
+            <a class="btn btn-outline btn-sm" href="{{ url_for('notifications', filter='all') }}">Show All Notifications</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+# Secrets and environment config
+.env
+.env.*
+!.env.example
+
+# Backups and local uploads
+backups/
+uploads/
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Python and virtual environments
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

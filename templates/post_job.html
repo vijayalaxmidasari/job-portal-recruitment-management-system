@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Post New Job - JobPortal{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <h1>Post New Job</h1>
+    <p class="card-subtitle">Enter the job details below to publish a new opening.</p>
+
+    <form method="POST" action="{{ url_for('post_job') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="job_title">Job Title</label>
+            <input type="text" id="job_title" name="job_title" value="{{ form_data.job_title if form_data is defined else '' }}" maxlength="100" placeholder="Enter job title" required>
+        </div>
+
+        <div class="form-group">
+            <label for="company">Company Name</label>
+            <input type="text" id="company" name="company" value="{{ form_data.company if form_data is defined else '' }}" maxlength="100" placeholder="Enter company name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location" value="{{ form_data.location if form_data is defined else '' }}" maxlength="100" placeholder="Enter location" required>
+        </div>
+
+        <div class="form-group">
+            <label for="salary">Salary</label>
+            <input type="text" id="salary" name="salary" value="{{ form_data.salary if form_data is defined else '' }}" maxlength="50" placeholder="Enter salary" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Job Description</label>
+            <textarea id="description" name="description" placeholder="Enter job description" required>{{ form_data.description if form_data is defined else '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Post Job</button>
+            <a class="btn btn-secondary" href="{{ url_for('recruiter_dashboard') }}">Back to Dashboard</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}View Applicants - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>View Applicants</h1>
+        <p>Review candidates who applied to your job postings and update their status.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('recruiter_dashboard') }}">Back to Dashboard</a>
+</div>
+
+{% if applicants %}
+    <section class="cards-stack" aria-label="Applicants list">
+        {% for applicant in applicants %}
+            <article class="job-card">
+                <div class="job-card-header">
+                    <div>
+                        <h2>{{ applicant.name }}</h2>
+                        <p class="job-company">{{ applicant.job_title }} &middot; {{ applicant.company }}</p>
+                    </div>
+                    <span class="status-badge status-{{ (applicant.status or 'Pending')|lower }}">{{ applicant.status }}</span>
+                </div>
+
+                <div class="meta-row">
+                    <span><strong>Email:</strong> {{ applicant.email }}</span>
+                    <span><strong>Applied:</strong> {{ applicant.applied_at }}</span>
+                    {% if applicant.resume %}
+                        <span><strong>Resume:</strong> <a href="{{ url_for('view_resume', user_id=applicant.user_id) }}" target="_blank" rel="noopener">View PDF Resume</a></span>
+                    {% else %}
+                        <span><strong>Resume:</strong> Not Uploaded</span>
+                    {% endif %}
+                </div>
+
+                <div class="card-actions">
+                    <form class="inline-form" action="{{ url_for('update_application_status', application_id=applicant.id) }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label for="status-{{ applicant.id }}"><strong>Update Status:</strong></label>
+                        <select id="status-{{ applicant.id }}" name="status" required>
+                            <option value="Pending" {% if applicant.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Shortlisted" {% if applicant.status == 'Shortlisted' %}selected{% endif %}>Shortlisted</option>
+                            <option value="Rejected" {% if applicant.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                            <option value="Selected" {% if applicant.status == 'Selected' %}selected{% endif %}>Selected</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" type="submit">Update Status</button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <div class="empty-state">
+        <h2>No Applicants Found</h2>
+        <p>When job seekers apply to your postings, their applications will appear here.</p>
+        <a class="btn btn-outline" href="{{ url_for('manage_jobs') }}">Manage Jobs</a>
+    </div>
+{% endif %}
+{% endblock %}

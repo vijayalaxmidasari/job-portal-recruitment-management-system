@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Applications</h1>
+        <p>Track all your submitted job applications and their current status.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</div>
+
+{% if applications %}
+    <section class="cards-stack" aria-label="Submitted applications">
+        {% for application in applications %}
+            <article class="job-card">
+                <div class="job-card-header">
+                    <div>
+                        <h2>{{ application.job_title }}</h2>
+                        <p class="job-company">{{ application.company }}</p>
+                    </div>
+                    <span class="status-badge status-{{ (application.status or 'Pending')|lower }}">{{ application.status }}</span>
+                </div>
+
+                <div class="meta-row">
+                    <span><strong>Applied:</strong> {{ application.applied_at }}</span>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <div class="empty-state">
+        <h2>No Applications Yet</h2>
+        <p>Start exploring open jobs and submit your first application.</p>
+        <a class="btn btn-primary" href="{{ url_for('jobs') }}">Browse Jobs</a>
+    </div>
+{% endif %}
+{% endblock %}

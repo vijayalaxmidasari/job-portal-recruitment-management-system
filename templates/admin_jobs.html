@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Jobs - Admin - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Manage Job Postings</h1>
+        <p>Monitor and moderate all job listings posted across the platform.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+</div>
+
+<form class="search-bar" action="{{ url_for('admin_jobs') }}" method="GET">
+    <input type="text" name="keyword" value="{{ keyword }}" placeholder="Job title, company, or recruiter" aria-label="Search jobs">
+    <input type="text" name="location" value="{{ location }}" placeholder="Location" aria-label="Filter by location">
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if keyword or location %}
+        <a class="btn btn-secondary" href="{{ url_for('admin_jobs') }}">Clear</a>
+    {% endif %}
+</form>
+
+{% if jobs %}
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Job</th>
+                    <th>Recruiter</th>
+                    <th>Location &amp; Salary</th>
+                    <th>Linked Apps</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                    <tr>
+                        <td>#{{ job.id }}</td>
+                        <td>
+                            <strong>{{ job.job_title }}</strong>
+                            <div class="table-sub">{{ job.company }}</div>
+                            <div class="table-sub">Posted: {{ job.created_at }}</div>
+                        </td>
+                        <td>
+                            <strong>{{ job.recruiter_name }}</strong>
+                            <div class="table-sub">{{ job.recruiter_email }}</div>
+                        </td>
+                        <td>
+                            <div class="meta-row">
+                                <span class="meta-pill">{{ job.location }}</span>
+                                <span class="meta-pill">{{ job.salary }}</span>
+                            </div>
+                        </td>
+                        <td>{{ job.applications_count }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <a class="btn btn-outline btn-sm" href="{{ url_for('job_details', job_id=job.id) }}">View</a>
+                                <form class="inline-form" action="{{ url_for('admin_delete_job', job_id=job.id) }}" method="POST"
+                                      onsubmit="return confirm('Delete this job posting? Existing application records will be preserved.');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h2>No Job Postings Found</h2>
+        <p>There are no jobs matching your search criteria.</p>
+        {% if keyword or location %}
+            <a class="btn btn-primary" href="{{ url_for('admin_jobs') }}">Show All Jobs</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

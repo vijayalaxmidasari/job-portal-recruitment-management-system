@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin - JobPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Manage Users</h1>
+        <p>View accounts, update roles, deactivate/reactivate users, or safely remove unlinked accounts.</p>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+</div>
+
+<form class="search-bar" action="{{ url_for('admin_users') }}" method="GET">
+    <input type="text" name="keyword" value="{{ keyword }}" placeholder="Search by name or email" aria-label="Search users">
+    <select class="filter-select" name="role" aria-label="Filter by role">
+        <option value="">All Roles</option>
+        <option value="job seeker" {% if role_filter == 'job seeker' %}selected{% endif %}>Job Seeker</option>
+        <option value="recruiter" {% if role_filter == 'recruiter' %}selected{% endif %}>Recruiter</option>
+        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+    </select>
+    <select class="filter-select" name="status" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+    {% if keyword or role_filter or status_filter %}
+        <a class="btn btn-secondary" href="{{ url_for('admin_users') }}">Clear</a>
+    {% endif %}
+</form>
+
+{% if users %}
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Activity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td>#{{ u.id }}</td>
+                        <td>
+                            <strong>{{ u.name }}</strong>
+                            {% if u.id == current_admin_id %}
+                                <span class="meta-pill">You</span>
+                            {% endif %}
+                            <div class="table-sub">{{ u.email }}</div>
+                            <div class="table-sub">Joined: {{ u.created_at }}</div>
+                        </td>
+                        <td>
+                            <form class="inline-form" action="{{ url_for('admin_update_user_role', user_id=u.id) }}" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <select name="role" aria-label="Role for {{ u.name }}" {% if u.id == current_admin_id %}disabled{% endif %}>
+                                    <option value="job seeker" {% if u.role_normalized == 'job seeker' %}selected{% endif %}>Job Seeker</option>
+                                    <option value="recruiter" {% if u.role_normalized == 'recruiter' %}selected{% endif %}>Recruiter</option>
+                                    <option value="admin" {% if u.role_normalized == 'admin' %}selected{% endif %}>Admin</option>
+                                </select>
+                                {% if u.id != current_admin_id %}
+                                    <button class="btn btn-outline btn-sm" type="submit">Save</button>
+                                {% endif %}
+                            </form>
+                        </td>
+                        <td>
+                            <span class="status-badge {{ 'status-selected' if u.is_active else 'status-rejected' }}">
+                                {{ 'Active' if u.is_active else 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="table-sub">{{ u.jobs_count }} job{{ '' if u.jobs_count == 1 else 's' }}</div>
+                            <div class="table-sub">{{ u.applications_count }} app{{ '' if u.applications_count == 1 else 's' }}</div>
+                            {% if u.has_profile %}
+                                <div class="table-sub"><a href="{{ url_for('view_resume', user_id=u.id) }}" target="_blank" rel="noopener">Resume</a></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.id != current_admin_id %}
+                                <div class="table-actions">
+                                    <form class="inline-form" action="{{ url_for('admin_toggle_user_status', user_id=u.id) }}" method="POST"
+                                          onsubmit="return confirm('{{ 'Deactivate this user account? Any active session will be signed out.' if u.is_active else 'Reactivate this user account?' }}');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn {{ 'btn-secondary' if u.is_active else 'btn-primary' }} btn-sm" type="submit">
+                                            {{ 'Deactivate' if u.is_active else 'Activate' }}
+                                        </button>
+                                    </form>
+
+                                    <form class="inline-form" action="{{ url_for('admin_delete_user', user_id=u.id) }}" method="POST"
+                                          onsubmit="return confirm('Permanently delete this user? Only accounts without linked records can be deleted.');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <span class="table-sub">Protected</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h2>No Users Match Your Filter</h2>
+        <p>Try clearing the search or filter options to see all accounts.</p>
+        <a class="btn btn-primary" href="{{ url_for('admin_users') }}">Show All Users</a>
+    </div>
+{% endif %}
+{% endblock %}
