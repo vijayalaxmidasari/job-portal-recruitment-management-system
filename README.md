@@ -50,6 +50,3 @@ A web-based Job Portal developed using Python, Flask, HTML, CSS, JavaScript, and
 python app.py
 
 
-## Author
-
-Vijayalaxmi Dasari
